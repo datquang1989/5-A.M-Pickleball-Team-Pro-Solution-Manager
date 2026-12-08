@@ -34,7 +34,7 @@ export default async (req) => {
     for (const t of b.tx) {
       if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(t.date || "") || (t.type !== "thu" && t.type !== "chi") || !Number.isFinite(t.amt) || t.amt < 0)
         return new Response("bad request", { status: 400 });
-      tx.push({ id: str(t.id, 40), date: t.date, type: t.type, cat: str(t.cat, 20), amt: Math.round(t.amt), note: str(t.note, 200), who: str(t.who, 80), ts: Number(t.ts) || 0, upd: Number(t.upd) || 0 });
+      tx.push({ id: str(t.id, 40), date: t.date, type: t.type, cat: str(t.cat, 20), amt: Math.round(t.amt), note: str(t.note, 200), who: str(t.who, 400), ...(Array.isArray(t.whos) && t.whos.length > 1 ? { whos: t.whos.slice(0, 40).map((x) => str(x, 60)) } : {}), ts: Number(t.ts) || 0, upd: Number(t.upd) || 0 });
     }
     // Nhật ký bóng pickleball (v37). Máy khách cũ không gửi balls thì giữ nguyên bản đang lưu.
     let balls = (cur && Array.isArray(cur.balls)) ? cur.balls : [];

@@ -63,7 +63,7 @@ export default async (req) => {
         }
         return out;
       };
-      const evOk = (n, old) => (n.kind === "mini" || n.kind === "giai") && (!old || old.kind === n.kind);
+      const evOk = (n, old) => (n.kind === "mini" || n.kind === "giai") && (!old || (old.kind === n.kind && !old.lock)); // sự kiện đã chốt (lock) Chủ kèo không sửa được
       const next = { ...cur, events: merge(cur.events, b.events, del.e, evOk), bets: merge(cur.bets, b.bets, del.b, (n, old) => !(old && old.lock)), _rev: ((cur && cur._rev) || 0) + 1 };
       if (JSON.stringify(next).length > 4_000_000) return new Response("too large", { status: 413 });
       await store.setJSON("state", next);
