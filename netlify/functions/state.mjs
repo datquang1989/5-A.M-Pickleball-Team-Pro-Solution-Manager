@@ -9,7 +9,7 @@ const dec = (s) => { try { return decodeURIComponent(s || ""); } catch { return 
 const NS = { "cache-control": "no-store" };
 
 export default async (req) => {
-  const store = getStore("p5am");
+  const store = getStore({ name: "p5am", consistency: "strong" });
   const pw = (Netlify.env.get("ADMIN_PASSWORD") || "").trim();
   const given = dec(req.headers.get("x-admin")).trim();
   const configured = pw.length > 0;
