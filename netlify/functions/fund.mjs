@@ -47,7 +47,13 @@ export default async (req) => {
         balls.push({ id: str(x.id, 40), date: x.date, type: x.type, qty: x.qty, note: str(x.note, 200), who: str(x.who, 80), ts: Number(x.ts) || 0 });
       }
     }
-    const out = { open: b.open ? { ym: b.open.ym, amt: Math.round(b.open.amt) } : null, tx, balls, rev: curRev + 1, upd: Date.now() };
+    // Danh sách sân đấu (v75). Máy khách cũ không gửi courts thì giữ nguyên bản đang lưu.
+    let courts = (cur && Array.isArray(cur.courts)) ? cur.courts : null;
+    if (b.courts != null) {
+      if (!Array.isArray(b.courts) || b.courts.length > 60) return new Response("bad request", { status: 400 });
+      courts = [...new Set(b.courts.map((x) => str(x, 40).trim()).filter(Boolean))];
+    }
+    const out = { ...(courts ? { courts } : {}), open: b.open ? { ym: b.open.ym, amt: Math.round(b.open.amt) } : null, tx, balls, rev: curRev + 1, upd: Date.now() };
     await store.setJSON("fund", out);
     return Response.json({ ok: true, rev: out.rev });
   }
